@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Video Editing — Rishit Mathur</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Tenor+Sans&family=DM+Sans:wght@200;300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="video.css">
+</head>
+<body>
+
+    <div class="space-stars"></div>
+    <div class="bg-deep" aria-hidden="true"></div>
+    <canvas id="stars-canvas" aria-hidden="true"></canvas>
+    <div class="bg-grain" aria-hidden="true"></div>
+    <div class="orb orb-a" aria-hidden="true"></div>
+    <div class="orb orb-b" aria-hidden="true"></div>
+
+    <div class="c-dot" id="cDot" aria-hidden="true"></div>
+    <div class="c-ring" id="cRing" aria-hidden="true"></div>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Video viewer">
+        <button class="lb-close" id="lbClose" aria-label="Close">&#x2715;</button>
+        <div class="lb-backdrop" id="lbBackdrop"></div>
+        <div class="lb-stage">
+            <video class="lb-video" id="lbVideo" controls playsinline></video>
+            <div class="lb-meta">
+                <span class="lb-title" id="lbTitle"></span>
+                <span class="lb-tag" id="lbTag"></span>
+            </div>
+        </div>
+    </div>
+
+    <main>
+
+        <!-- NAV -->
+        <nav class="g-nav" id="gNav">
+            <a href="index.html" class="nav-back">
+                <span class="back-arrow">&#x2190;</span>
+                <span class="back-label">Back</span>
+            </a>
+            <div class="nav-brand">Rishit Mathur</div>
+            <div class="nav-section">Video Editing</div>
+        </nav>
+
+        <!-- HERO -->
+        <header class="g-hero">
+            <div class="gh-inner">
+                <p class="gh-kicker">
+                    <span class="k-dash"></span>Selected Work<span class="k-dash"></span>
+                </p>
+                <h1 class="gh-title">
+                    <span class="ght-top">Video</span>
+                    <span class="ght-bot">Editing</span>
+                </h1>
+                <p class="gh-desc">
+                    Cinematic cuts, motion storytelling, reels & rhythm-driven pacing.
+                </p>
+                <div class="gh-stats">
+                    <div class="gs-item">
+                        <span class="gs-num">8</span>
+                        <span class="gs-lbl">Samples</span>
+                    </div>
+                    <div class="gs-divider"></div>
+                    <div class="gs-item">
+                        <span class="gs-num">2+</span>
+                        <span class="gs-lbl">Years</span>
+                    </div>
+                    <div class="gs-divider"></div>
+                    <div class="gs-item">
+                        <span class="gs-num">∞</span>
+                        <span class="gs-lbl">Ideas</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="reel">Reels</button>
+            <button class="filter-btn" data-filter="cinematic">Cinematic</button>
+            <button class="filter-btn" data-filter="social">Social</button>
+        </div>
+
+        <!-- VIDEO GRID -->
+        <section class="work-grid" id="workGrid"></section>
+
+        <!-- FOOTER -->
+        <footer class="g-footer">
+            <p>© 2026 Rishit Mathur &nbsp;·&nbsp; All Rights Reserved</p>
+            <a href="index.html" class="ft-home">← Back to Portfolio</a>
+        </footer>
+
+    </main>
+
+    
+    <script src="video.js"></script>
+    <script>
+    /* ── Stars canvas ── */
+    (function(){
+        var canvas = document.getElementById('stars-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        var stars = [], W, H;
+        function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        resize();
+        window.addEventListener('resize', resize);
+        function initStars(){
+            stars = [];
+            var count = Math.floor((W * H) / 5500);
+            for (var i = 0; i < count; i++){
+                stars.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.1+0.15, alpha:Math.random()*0.42+0.06, speed:Math.random()*0.35+0.05, phase:Math.random()*Math.PI*2, warm:Math.random()>0.68 });
+            }
+        }
+        initStars();
+        window.addEventListener('resize', initStars);
+        var t = 0;
+        function draw(){
+            ctx.clearRect(0,0,W,H); t += 0.008;
+            for (var i=0;i<stars.length;i++){
+                var s=stars[i], tw=s.alpha*(0.5+0.5*Math.sin(t*s.speed+s.phase));
+                ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+                ctx.fillStyle=s.warm?'rgba(220,190,155,'+tw+')':'rgba(238,232,222,'+tw+')';
+                ctx.fill();
+                if(s.r>0.75){ var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4); g.addColorStop(0,s.warm?'rgba(210,175,135,'+(tw*0.22)+')':'rgba(232,226,215,'+(tw*0.18)+')'); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.beginPath(); ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+
+    /* ── Stars parallax ── */
+    const starsEl = document.querySelector('.space-stars');
+    document.addEventListener('mousemove', (e) => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 20;
+        const y = (e.clientY / window.innerHeight - 0.5) * 20;
+        starsEl.style.transform = `translate(${x}px, ${y}px)`;
+    });
+    </script>
+</body>
+</html>
